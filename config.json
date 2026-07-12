@@ -1,0 +1,14 @@
+{
+  "movies": {
+    "folder": "/var/www/cinebox/library/movies"
+  },
+  "anime": {
+    "folder": "/var/www/cinebox/library/anime"
+  },
+  "torrents": {
+    "folder": "/var/www/cinebox/library/movies"
+  },
+  "subtitles": {
+    "folder": "/var/www/cinebox/library/subtitles"
+  }
+}

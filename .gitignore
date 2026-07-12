@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.pyc
+
+# Media library (large files, not source code)
+library/
+
+# Generated / runtime state
+thumbnails/
+logs/
+torrents_state.json
+watch_progress.json
+
+# Local tool settings
+.claude/settings.local.json

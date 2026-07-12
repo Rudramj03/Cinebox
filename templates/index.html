@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cinebox</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="alternate icon" href="{{ url_for('static', filename='favicon.ico') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fraunces:ital,wght@0,500;0,600;1,500;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+  <div class="app-orb orb1"></div>
+  <div class="app-orb orb2"></div>
+  <div class="app-orb orb3"></div>
+</div>
+
+<svg class="app-grain" aria-hidden="true" preserveAspectRatio="none">
+  <filter id="agrain"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <rect width="100%" height="100%" filter="url(#agrain)"/>
+</svg>
+
+<div class="splash" id="splash">
+
+  <svg class="w-grain" aria-hidden="true" preserveAspectRatio="none">
+    <filter id="wgrain"><feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="4" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+    <rect width="100%" height="100%" filter="url(#wgrain)"/>
+  </svg>
+
+  <div class="w-cursor-ring" id="w-cursor-ring" aria-hidden="true"></div>
+  <div class="w-cursor-dot" id="w-cursor-dot" aria-hidden="true"></div>
+
+  <div class="w-loader" aria-hidden="true">
+    <div class="w-loader-cols">
+      <div class="w-loader-col"></div><div class="w-loader-col"></div><div class="w-loader-col"></div>
+      <div class="w-loader-col"></div><div class="w-loader-col"></div><div class="w-loader-col"></div>
+    </div>
+    <div class="w-loader-center">
+      <span class="w-loader-brand w-display">CINEBOX</span>
+      <span class="w-loader-sub">MOVIES &bull; ANIME &bull; EVERYWHERE</span>
+    </div>
+  </div>
+
+  <nav class="w-nav">
+    <span class="w-nav-logo">CINEBOX<span class="w-nav-dot">.</span></span>
+    <div class="w-nav-links">
+      <a href="#w-showing" class="w-nav-link" data-hover>NOW SHOWING</a>
+      <a href="#w-collection" class="w-nav-link" data-hover>COLLECTION</a>
+      <a href="#w-enter" class="w-nav-link" data-hover>ENTER</a>
+    </div>
+    <button class="w-nav-cta js-splash-dismiss" type="button" data-hover>ENTER APP</button>
+  </nav>
+
+  <section class="w-section w-hero">
+    <h1 class="w-hero-title">
+      <span class="w-hero-line w-display">CINEBOX</span>
+      <span class="w-hero-serif w-serif">movies &amp; anime, worldwide</span>
+    </h1>
+    <p class="w-hero-sub">STREAM &bull; DISCOVER &bull; ESCAPE &mdash; YOUR PERSONAL CINEMA</p>
+    <div class="w-scroll-cue" aria-hidden="true">
+      <span>SCROLL</span>
+      <div class="w-scroll-arrow"></div>
+    </div>
+  </section>
+
+  <section class="w-section w-zoom">
+    <p class="w-zoom-text w-display">
+      <span class="w-zoom-word" style="--i:0">Cinema</span>
+      <span class="w-zoom-word" style="--i:1">isn&rsquo;t</span>
+      <span class="w-zoom-word" style="--i:2">something</span>
+      <span class="w-zoom-word" style="--i:3">you</span>
+      <span class="w-zoom-word" style="--i:4">watch.</span>
+      <span class="w-zoom-break"></span>
+      <span class="w-zoom-word" style="--i:5">It&rsquo;s</span>
+      <span class="w-zoom-word" style="--i:6">somewhere</span>
+      <span class="w-zoom-word" style="--i:7">you</span>
+      <span class="w-zoom-word" style="--i:8">go.</span>
+    </p>
+  </section>
+
+  <section class="w-section w-showing" id="w-showing">
+    <div class="w-label">NOW SHOWING</div>
+
+    <p class="w-strip-caption">POPULAR MOVIES &mdash; WORLDWIDE</p>
+    <div class="w-strip w-strip-movies">
+      <div class="w-strip-set">
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg" alt="Inception poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">INCEPTION</span><span class="w-poster-meta">2010 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Parasite_%282019_film%29.png" alt="Parasite poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">PARASITE</span><span class="w-poster-meta">2019 &bull; SOUTH KOREA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg" alt="Interstellar poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">INTERSTELLAR</span><span class="w-poster-meta">2014 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/df/3_idiots_poster.jpg" alt="3 Idiots poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">3 IDIOTS</span><span class="w-poster-meta">2009 &bull; INDIA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/1/1c/The_Dark_Knight_%282008_film%29.jpg" alt="The Dark Knight poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">THE DARK KNIGHT</span><span class="w-poster-meta">2008 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Amelie_poster.jpg" alt="Am&eacute;lie poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">AM&Eacute;LIE</span><span class="w-poster-meta">2001 &bull; FRANCE</span></figcaption>
+        </figure>
+      </div>
+      <div class="w-strip-set" aria-hidden="true">
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/2/2e/Inception_%282010%29_theatrical_poster.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">INCEPTION</span><span class="w-poster-meta">2010 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Parasite_%282019_film%29.png" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">PARASITE</span><span class="w-poster-meta">2019 &bull; SOUTH KOREA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/b/bc/Interstellar_film_poster.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">INTERSTELLAR</span><span class="w-poster-meta">2014 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/df/3_idiots_poster.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">3 IDIOTS</span><span class="w-poster-meta">2009 &bull; INDIA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/1/1c/The_Dark_Knight_%282008_film%29.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">THE DARK KNIGHT</span><span class="w-poster-meta">2008 &bull; USA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/5/53/Amelie_poster.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">AM&Eacute;LIE</span><span class="w-poster-meta">2001 &bull; FRANCE</span></figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <p class="w-strip-caption">POPULAR ANIME &mdash; JAPAN TO EVERYWHERE</p>
+    <div class="w-strip w-strip-anime">
+      <div class="w-strip-set">
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/db/Spirited_Away_Japanese_poster.png" alt="Spirited Away poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">SPIRITED AWAY</span><span class="w-poster-meta">2001 &bull; GHIBLI</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/0/0b/Your_Name_poster.png" alt="Your Name poster" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">YOUR NAME</span><span class="w-poster-meta">2016 &bull; COMIX WAVE</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/d6/Shingeki_no_Kyojin_manga_volume_1.jpg" alt="Attack on Titan cover" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">ATTACK ON TITAN</span><span class="w-poster-meta">2013 &bull; WIT / MAPPA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/0/09/Demon_Slayer_-_Kimetsu_no_Yaiba%2C_volume_1.jpg" alt="Demon Slayer cover" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">DEMON SLAYER</span><span class="w-poster-meta">2019 &bull; UFOTABLE</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/4/46/Jujutsu_kaisen.jpg" alt="Jujutsu Kaisen cover" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">JUJUTSU KAISEN</span><span class="w-poster-meta">2020 &bull; MAPPA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg" alt="Death Note cover" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">DEATH NOTE</span><span class="w-poster-meta">2006 &bull; MADHOUSE</span></figcaption>
+        </figure>
+      </div>
+      <div class="w-strip-set" aria-hidden="true">
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/db/Spirited_Away_Japanese_poster.png" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">SPIRITED AWAY</span><span class="w-poster-meta">2001 &bull; GHIBLI</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/0/0b/Your_Name_poster.png" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">YOUR NAME</span><span class="w-poster-meta">2016 &bull; COMIX WAVE</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/d6/Shingeki_no_Kyojin_manga_volume_1.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">ATTACK ON TITAN</span><span class="w-poster-meta">2013 &bull; WIT / MAPPA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/0/09/Demon_Slayer_-_Kimetsu_no_Yaiba%2C_volume_1.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">DEMON SLAYER</span><span class="w-poster-meta">2019 &bull; UFOTABLE</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/4/46/Jujutsu_kaisen.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">JUJUTSU KAISEN</span><span class="w-poster-meta">2020 &bull; MAPPA</span></figcaption>
+        </figure>
+        <figure class="w-poster">
+          <img src="https://upload.wikimedia.org/wikipedia/en/6/6f/Death_Note_Vol_1.jpg" alt="" loading="lazy">
+          <figcaption><span class="w-poster-title w-display">DEATH NOTE</span><span class="w-poster-meta">2006 &bull; MADHOUSE</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="w-section w-collection" id="w-collection">
+    <div class="w-label">THE COLLECTION</div>
+    <div class="w-feature-grid">
+      <div class="w-feature w-reveal" style="--i:0; --w-accent:#5A7ED6">
+        <span class="w-feature-num">01</span>
+        <h3 class="w-feature-title w-display">MOVIES</h3>
+        <p class="w-feature-desc">Your film library, streamed to any screen on your network. Upload, sort, press play.</p>
+        <div class="w-feature-line"></div>
+        <div class="w-feature-bg w-display">01</div>
+      </div>
+      <div class="w-feature w-reveal" style="--i:1; --w-accent:#EA9374">
+        <span class="w-feature-num">02</span>
+        <h3 class="w-feature-title w-display">ANIME</h3>
+        <p class="w-feature-desc">Series and seasons, organized in folders you control. Every episode where it belongs.</p>
+        <div class="w-feature-line"></div>
+        <div class="w-feature-bg w-display">02</div>
+      </div>
+      <div class="w-feature w-reveal" style="--i:2; --w-accent:#FFB547">
+        <span class="w-feature-num">03</span>
+        <h3 class="w-feature-title w-display">TORRENTS</h3>
+        <p class="w-feature-desc">Paste a magnet link and watch it land in your library, ready to stream.</p>
+        <div class="w-feature-line"></div>
+        <div class="w-feature-bg w-display">03</div>
+      </div>
+      <div class="w-feature w-reveal" style="--i:3; --w-accent:#C8A2FF">
+        <span class="w-feature-num">04</span>
+        <h3 class="w-feature-title w-display">DISCOVER</h3>
+        <p class="w-feature-desc">Search the Internet Archive&rsquo;s public-domain reels. A century of cinema, free to keep.</p>
+        <div class="w-feature-line"></div>
+        <div class="w-feature-bg w-display">04</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="w-section w-marquee" aria-hidden="true">
+    <div class="w-marquee-row w-marquee-left">
+      <div class="w-marquee-content w-display"><span>MOVIES</span><span class="w-dot">&bull;</span><span>ANIME</span><span class="w-dot">&bull;</span><span>CLASSICS</span><span class="w-dot">&bull;</span><span>THRILLERS</span><span class="w-dot">&bull;</span><span>DOCUMENTARIES</span><span class="w-dot">&bull;</span></div>
+      <div class="w-marquee-content w-display"><span>MOVIES</span><span class="w-dot">&bull;</span><span>ANIME</span><span class="w-dot">&bull;</span><span>CLASSICS</span><span class="w-dot">&bull;</span><span>THRILLERS</span><span class="w-dot">&bull;</span><span>DOCUMENTARIES</span><span class="w-dot">&bull;</span></div>
+    </div>
+    <div class="w-marquee-row w-marquee-right">
+      <div class="w-marquee-content w-serif"><span>action</span><span class="w-star">&#10038;</span><span>romance</span><span class="w-star">&#10038;</span><span>sci-fi</span><span class="w-star">&#10038;</span><span>horror</span><span class="w-star">&#10038;</span><span>comedy</span><span class="w-star">&#10038;</span><span>fantasy</span><span class="w-star">&#10038;</span></div>
+      <div class="w-marquee-content w-serif"><span>action</span><span class="w-star">&#10038;</span><span>romance</span><span class="w-star">&#10038;</span><span>sci-fi</span><span class="w-star">&#10038;</span><span>horror</span><span class="w-star">&#10038;</span><span>comedy</span><span class="w-star">&#10038;</span><span>fantasy</span><span class="w-star">&#10038;</span></div>
+    </div>
+  </section>
+
+  <section class="w-section w-enter" id="w-enter">
+    <h2 class="w-enter-title w-display">READY?</h2>
+    <p class="w-enter-sub w-serif">your seat is waiting</p>
+    <button class="w-enter-btn js-splash-dismiss" id="splash-enter" type="button" data-hover>
+      <span class="w-enter-btn-text">ENTER CINEBOX</span>
+      <span class="w-enter-btn-bg"></span>
+    </button>
+    <div class="w-footer">
+      <span class="w-footer-brand w-display">CINEBOX</span>
+      <span class="w-footer-tag w-serif">movies &amp; anime, everywhere</span>
+      <span class="w-footer-copy">YOUR LIBRARY &mdash; YOUR NETWORK &mdash; YOUR CINEMA</span>
+    </div>
+  </section>
+
+</div>
+
+<div class="app-shell">
+  <aside class="sidebar">
+    <button class="sidebar-brand" id="brand-refresh" type="button" title="Refresh">
+      <span class="brand-icon">🎬</span>
+      <span class="brand-name">Cinebox</span>
+    </button>
+    <nav class="side-tabs">
+      {% for key, label in panels.items() %}
+      <button class="tab-btn{% if loop.first %} active{% endif %}" data-panel="{{ key }}">
+        <span class="tab-icon">{{ '🎞️' if key == 'movies' else '🍥' }}</span>
+        <span>{{ label }}</span>
+      </button>
+      {% endfor %}
+      <button class="tab-btn" data-panel="torrents">
+        <span class="tab-icon">🧲</span>
+        <span>Torrents</span>
+      </button>
+      <button class="tab-btn" data-panel="archive">
+        <span class="tab-icon">🔍</span>
+        <span>Search Movies</span>
+      </button>
+    </nav>
+    <div class="disk-widget" id="disk-widget" hidden>
+      <div class="disk-widget-row">
+        <span class="disk-widget-label">Disk</span>
+        <span class="disk-widget-free" id="disk-free">…</span>
+      </div>
+      <div class="disk-bar"><div class="disk-bar-fill" id="disk-bar-fill"></div></div>
+      <div class="disk-widget-detail" id="disk-detail"></div>
+    </div>
+  </aside>
+
+  <main class="content">
+    <section class="panel" id="panel-torrents" data-panel="torrents">
+      <div class="panel-toolbar">
+        <div class="folder-info">
+          <span class="folder-label">Folder:</span>
+          <code class="folder-path" id="folder-path-torrents">loading…</code>
+        </div>
+      </div>
+
+      <form class="magnet-form torrent-download-form" id="magnet-form">
+        <textarea id="magnet-input" rows="1" placeholder="Paste one or more magnet: links (one per line)…" autocomplete="off"></textarea>
+        <select class="sort-select" id="torrent-dest-panel">
+          <option value="movies">Movies</option>
+          <option value="anime">Anime</option>
+        </select>
+        <select class="sort-select" id="torrent-dest-subfolder" hidden>
+          <option value="">Anime (root folder)</option>
+        </select>
+        <button class="btn btn-primary" type="submit">Download</button>
+      </form>
+
+      <div class="torrent-list" id="torrent-list">
+        <p class="empty-state">No torrents yet. Paste a magnet link above to start downloading.</p>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-archive" data-panel="archive">
+      <form class="magnet-form" id="archive-search-form">
+        <input type="text" id="archive-search-input" placeholder="Search public-domain movies…" autocomplete="off">
+        <button class="btn btn-primary" type="submit">Search</button>
+      </form>
+      <p class="archive-hint">
+        Searches the Internet Archive's public-domain / freely-licensed movie collection — not a general torrent index.
+        Downloading adds the torrent to your Torrents tab.
+      </p>
+
+      <div class="video-grid" id="archive-results">
+        <p class="empty-state">Search for a movie above to see available public-domain titles.</p>
+      </div>
+    </section>
+
+    {% for key, label in panels.items() %}
+    <section class="panel{% if loop.first %} active{% endif %}" id="panel-{{ key }}" data-panel="{{ key }}">
+      <div class="panel-toolbar">
+        <div class="folder-info">
+          <span class="folder-label">Folder:</span>
+          <code class="folder-path" id="folder-path-{{ key }}">loading…</code>
+        </div>
+        <div class="toolbar-actions">
+          {% if key == 'anime' %}
+          <button class="btn btn-secondary" id="anime-add-folder-btn" type="button">+ Add Folder</button>
+          {% endif %}
+          <label class="btn btn-primary upload-label">
+            Upload {{ label }}
+            <input type="file" class="upload-input" data-panel="{{ key }}" multiple hidden>
+          </label>
+        </div>
+      </div>
+
+      {% if key == 'anime' %}
+      <div class="anime-nav">
+        <div class="breadcrumb" id="anime-breadcrumb"></div>
+        <form class="new-folder-inline" id="anime-new-folder-form" hidden>
+          <input type="text" id="anime-new-folder-name" placeholder="Folder name" autocomplete="off">
+          <button class="btn btn-primary" type="submit">Create</button>
+          <button class="btn btn-secondary" type="button" id="anime-new-folder-cancel">Cancel</button>
+        </form>
+      </div>
+      {% endif %}
+
+      <div class="continue-section" id="continue-section-{{ key }}" hidden>
+        <h3 class="continue-title">Continue Watching</h3>
+        <div class="continue-row" id="continue-row-{{ key }}"></div>
+      </div>
+
+      <div class="library-controls">
+        <input type="text" class="search-input" data-panel="{{ key }}" placeholder="Search {{ label|lower }}…">
+        <select class="sort-select" data-panel="{{ key }}">
+          <option value="name-asc">Name (A–Z)</option>
+          <option value="name-desc">Name (Z–A)</option>
+          <option value="date-desc">Newest first</option>
+          <option value="date-asc">Oldest first</option>
+          <option value="size-desc">Largest first</option>
+          <option value="size-asc">Smallest first</option>
+        </select>
+      </div>
+
+      <div class="upload-progress-list" id="upload-progress-{{ key }}"></div>
+
+      <div class="video-grid" id="video-grid-{{ key }}">
+        <p class="empty-state">Loading library…</p>
+      </div>
+
+      <div class="drop-hint" id="drop-hint-{{ key }}">
+        <div class="drop-hint-inner">📥 Drop videos to upload to {{ label }}</div>
+      </div>
+    </section>
+    {% endfor %}
+  </main>
+</div>
+
+<div class="modal-overlay" id="player-modal">
+  <div class="modal modal-player">
+    <div class="modal-header">
+      <h2 id="player-title">Now Playing</h2>
+      <button class="modal-close" data-action="close-player-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <video id="player-video" controls autoplay></video>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="rename-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Rename video</h2>
+      <button class="modal-close" data-action="close-rename-modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <input type="text" id="rename-input" placeholder="New filename">
+      <span class="browse-error" id="rename-error"></span>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" data-action="close-rename-modal">Cancel</button>
+      <button class="btn btn-primary" id="rename-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal modal-confirm">
+    <div class="modal-header">
+      <h2 id="confirm-title">Are you sure?</h2>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-message"></p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="confirm-cancel-btn">Cancel</button>
+      <button class="btn btn-danger-solid" id="confirm-ok-btn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
