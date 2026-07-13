@@ -1210,6 +1210,25 @@ body {
   animation: w-fade 0.8s ease 2.1s backwards;
 }
 
+.w-hero-actions {
+  display: none;
+  margin-top: 36px;
+  animation: w-fade 0.8s ease 2.2s backwards;
+}
+
+.w-hero-enter {
+  padding: 16px 42px;
+  border: none;
+  border-radius: 999px;
+  background: var(--w-salmon);
+  color: var(--w-deep);
+  font-family: var(--w-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
 .w-scroll-cue {
   position: absolute;
   bottom: 36px;
@@ -1551,6 +1570,9 @@ body {
   .w-hero-line { font-size: clamp(4rem, 22vw, 9rem); }
   .w-hero-serif { font-size: clamp(1.3rem, 6vw, 3rem); }
   .w-hero-sub { font-size: 8px; letter-spacing: 0.14em; max-width: 85vw; }
+  .w-hero-actions { display: block; }
+  .w-scroll-cue span { font-size: 10px; }
+  .w-zoom { min-height: 40vh; padding: 40px var(--w-pad); }
   .w-zoom-text { font-size: clamp(1.7rem, 7vw, 4rem); }
   .w-poster { width: clamp(130px, 38vw, 170px); border-radius: 10px; }
   .w-poster-title { font-size: 1rem; }
