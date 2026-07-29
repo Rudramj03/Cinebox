@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cinebox</title>
+<script>if (localStorage.getItem("cinebox-theme") === "light") document.documentElement.dataset.theme = "light";</script>
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='favicon.png') }}">
 <link rel="alternate icon" href="{{ url_for('static', filename='favicon.ico') }}">
 <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
@@ -272,7 +273,7 @@
     <nav class="side-tabs">
       {% for key, label in panels.items() %}
       <button class="tab-btn{% if loop.first %} active{% endif %}" data-panel="{{ key }}">
-        <span class="tab-icon">{{ '🎞️' if key == 'movies' else '🍥' }}</span>
+        <span class="tab-icon">{{ {'movies': '🎞️', 'anime': '🍥', 'series': '📺'}.get(key, '🎬') }}</span>
         <span>{{ label }}</span>
       </button>
       {% endfor %}
@@ -285,6 +286,10 @@
         <span>Search Movies</span>
       </button>
     </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" title="Switch theme">
+      <span class="tab-icon" id="theme-toggle-icon">☀️</span>
+      <span id="theme-toggle-label">Light mode</span>
+    </button>
     <div class="disk-widget" id="disk-widget" hidden>
       <div class="disk-widget-row">
         <span class="disk-widget-label">Disk</span>
@@ -309,6 +314,7 @@
         <select class="sort-select" id="torrent-dest-panel">
           <option value="movies">Movies</option>
           <option value="anime">Anime</option>
+          <option value="series">Series</option>
         </select>
         <select class="sort-select" id="torrent-dest-subfolder" hidden>
           <option value="">Anime (root folder)</option>
@@ -344,23 +350,23 @@
           <code class="folder-path" id="folder-path-{{ key }}">loading…</code>
         </div>
         <div class="toolbar-actions">
-          {% if key == 'anime' %}
-          <button class="btn btn-secondary" id="anime-add-folder-btn" type="button">+ Add Folder</button>
+          {% if key in ('anime', 'series') %}
+          <button class="btn btn-secondary" id="{{ key }}-add-folder-btn" type="button">+ Add Folder</button>
           {% endif %}
           <label class="btn btn-primary upload-label">
             Upload {{ label }}
-            <input type="file" class="upload-input" data-panel="{{ key }}" multiple hidden>
+            <input type="file" class="upload-input visually-hidden" data-panel="{{ key }}" multiple>
           </label>
         </div>
       </div>
 
-      {% if key == 'anime' %}
+      {% if key in ('anime', 'series') %}
       <div class="anime-nav">
-        <div class="breadcrumb" id="anime-breadcrumb"></div>
-        <form class="new-folder-inline" id="anime-new-folder-form" hidden>
-          <input type="text" id="anime-new-folder-name" placeholder="Folder name" autocomplete="off">
+        <div class="breadcrumb" id="{{ key }}-breadcrumb"></div>
+        <form class="new-folder-inline" id="{{ key }}-new-folder-form" hidden>
+          <input type="text" id="{{ key }}-new-folder-name" placeholder="Folder name" autocomplete="off">
           <button class="btn btn-primary" type="submit">Create</button>
-          <button class="btn btn-secondary" type="button" id="anime-new-folder-cancel">Cancel</button>
+          <button class="btn btn-secondary" type="button" id="{{ key }}-new-folder-cancel">Cancel</button>
         </form>
       </div>
       {% endif %}

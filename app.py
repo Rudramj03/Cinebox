@@ -34,8 +34,14 @@ PROGRESS_PATH = BASE_DIR / "watch_progress.json"
 
 PANELS = {
     "movies": "Movies",
+    "series": "Series",
     "anime": "Anime",
 }
+
+# Panels with folder browsing (breadcrumbs, subfolder creation, per-folder
+# uploads/downloads). The /api/<panel>/browse and /api/<panel>/folders routes
+# only exist for these.
+BROWSE_PANELS = ("anime", "series")
 
 TORRENT_KEY = "torrents"
 SUBTITLE_KEY = "subtitles"
@@ -59,6 +65,7 @@ UPLOAD_EXTENSIONS = {**{key: VIDEO_EXTENSIONS for key in PANELS}, SUBTITLE_KEY: 
 DEFAULT_FOLDERS = {
     "movies": str(BASE_DIR / "library" / "movies"),
     "anime": str(BASE_DIR / "library" / "anime"),
+    "series": str(BASE_DIR / "library" / "series"),
     # Torrents land straight in the Movies folder by default so downloads
     # show up in the Movies panel without extra setup. Change via
     # "Add / Change Folder" on the Torrents tab (e.g. to the Anime folder).
@@ -76,9 +83,18 @@ ARCHIVE_SEARCH_URL = "https://archive.org/advancedsearch.php"
 ARCHIVE_DOWNLOAD_BASE = "https://archive.org/download"
 ARCHIVE_THUMB_BASE = "https://archive.org/services/img"
 ARCHIVE_IDENTIFIER_RE = re.compile(r"[A-Za-z0-9._-]+")
+# Lucene metacharacters that would let a search term close the title:(...)
+# clause and escape the "movies only" filter the query is built around.
+ARCHIVE_QUERY_UNSAFE_RE = re.compile(r'[()"\\:]')
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = None  # no upload size limit
+# No fixed upload cap — library files are routinely several GB. The guard
+# against filling the disk is the free-space check in upload() instead.
+app.config["MAX_CONTENT_LENGTH"] = None
+
+# Refuse an upload that would leave less than this free, so a full disk never
+# takes out torrents, thumbnail generation or the config writes.
+UPLOAD_FREE_SPACE_MARGIN = 1 * 1024 ** 3  # 1 GB
 
 _meta_lock = threading.Lock()
 
@@ -530,6 +546,39 @@ class TorrentManager:
 torrent_manager = TorrentManager()
 
 
+# ---------------- Transcode limits ----------------
+
+# ffmpeg transcodes (subtitle burn / audio fix) are by far the most expensive
+# thing this server does — one libx264 encode saturates the box on its own.
+# Cap how many can run at once across *both* job managers; without it, a
+# caller can start one job per library file and take the machine down.
+MAX_CONCURRENT_TRANSCODES = 1
+
+# A transcode writes a second, full-size copy of the video next to the
+# original, so require the input's size plus this much headroom to be free
+# before starting one. A full disk also breaks torrents and config writes.
+TRANSCODE_FREE_SPACE_MARGIN = 2 * 1024 ** 3  # 2 GB
+
+_transcode_gate = threading.Semaphore(MAX_CONCURRENT_TRANSCODES)
+
+
+class TranscodeBusy(Exception):
+    """Raised by a job manager when MAX_CONCURRENT_TRANSCODES is reached."""
+
+
+def check_transcode_space(video_path, output_dir):
+    """Return an error message if there isn't room for the output, else None."""
+    try:
+        needed = video_path.stat().st_size + TRANSCODE_FREE_SPACE_MARGIN
+        free = shutil.disk_usage(output_dir).free
+    except OSError:
+        return None
+    if free < needed:
+        return (f"not enough free disk space — this needs about "
+                f"{human_size(needed)}, only {human_size(free)} is free")
+    return None
+
+
 # ---------------- Subtitle burning ----------------
 
 class SubtitleJobManager:
@@ -564,6 +613,8 @@ class SubtitleJobManager:
                 for j in self.jobs.values()
             ):
                 return None
+            if not _transcode_gate.acquire(blocking=False):
+                raise TranscodeBusy
             self.jobs[job_id] = job
         threading.Thread(
             target=self._run, args=(job_id, video_path, subtitle_path, output_path), daemon=True,
@@ -629,6 +680,7 @@ class SubtitleJobManager:
                 self.jobs[job_id]["error"] = str(exc)
                 self.jobs[job_id]["proc"] = None
         finally:
+            _transcode_gate.release()
             if tmp_sub is not None:
                 tmp_sub.unlink(missing_ok=True)
 
@@ -690,6 +742,8 @@ class AudioFixJobManager:
                 for j in self.jobs.values()
             ):
                 return None
+            if not _transcode_gate.acquire(blocking=False):
+                raise TranscodeBusy
             self.jobs[job_id] = job
         threading.Thread(
             target=self._run, args=(job_id, video_path, output_path), daemon=True,
@@ -744,6 +798,8 @@ class AudioFixJobManager:
                 self.jobs[job_id]["status"] = "error"
                 self.jobs[job_id]["error"] = str(exc)
                 self.jobs[job_id]["proc"] = None
+        finally:
+            _transcode_gate.release()
 
     def list_jobs(self):
         with self.lock:
@@ -771,6 +827,16 @@ audio_fix_job_manager = AudioFixJobManager()
 
 
 # ---------------- Routes ----------------
+
+@app.after_request
+def set_security_headers(resp):
+    """Baseline hardening headers. No CSP yet — the theme-flash-prevention
+    script in index.html is inline, so a policy would need a nonce first."""
+    resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+    resp.headers.setdefault("X-Frame-Options", "DENY")
+    resp.headers.setdefault("Referrer-Policy", "no-referrer")
+    return resp
+
 
 @app.route("/")
 def index():
@@ -818,9 +884,8 @@ def rel_posix(path, folder):
     return "" if path == folder else path.relative_to(folder).as_posix()
 
 
-@app.route("/api/anime/browse")
-def api_anime_browse():
-    panel = "anime"
+@app.route("/api/<any(anime, series):panel>/browse")
+def api_browse_panel(panel):
     folder = get_panel_folder(panel)
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -852,9 +917,8 @@ def api_anime_browse():
     })
 
 
-@app.route("/api/anime/folders", methods=["GET", "POST"])
-def api_anime_folders():
-    panel = "anime"
+@app.route("/api/<any(anime, series):panel>/folders", methods=["GET", "POST"])
+def api_panel_folders(panel):
     folder = get_panel_folder(panel)
     folder.mkdir(parents=True, exist_ok=True)
 
@@ -888,9 +952,8 @@ def api_anime_folders():
     return jsonify({"path": new_dir.relative_to(folder).as_posix()})
 
 
-@app.route("/api/anime/folders/<path:relpath>", methods=["DELETE"])
-def api_anime_delete_folder(relpath):
-    panel = "anime"
+@app.route("/api/<any(anime, series):panel>/folders/<path:relpath>", methods=["DELETE"])
+def api_panel_delete_folder(panel, relpath):
     folder = get_panel_folder(panel)
     _, target = resolve_safe_path(panel, relpath)
 
@@ -983,6 +1046,18 @@ def upload(panel):
             return jsonify({"error": "target subfolder does not exist"}), 400
     else:
         dest_dir = folder
+
+    incoming = request.content_length
+    if incoming:
+        try:
+            free = shutil.disk_usage(folder).free
+        except OSError:
+            free = None
+        if free is not None and incoming + UPLOAD_FREE_SPACE_MARGIN > free:
+            return jsonify({
+                "error": f"not enough free disk space — {human_size(incoming)} incoming, "
+                         f"only {human_size(free)} free"
+            }), 507
 
     files = request.files.getlist("file")
     if not files:
@@ -1174,7 +1249,7 @@ def resolve_torrent_dest(payload):
     if dest_panel not in PANELS:
         return None, ("invalid destination", 400)
 
-    if dest_panel == "anime":
+    if dest_panel in BROWSE_PANELS:
         dest_subfolder = (payload.get("dest_subfolder") or "").strip().strip("/\\")
         if dest_subfolder:
             _, folder = resolve_safe_path(dest_panel, dest_subfolder)
@@ -1230,7 +1305,7 @@ def api_delete_torrent(torrent_id):
 
 @app.route("/api/archive/search")
 def api_archive_search():
-    query = (request.args.get("q") or "").strip()
+    query = ARCHIVE_QUERY_UNSAFE_RE.sub(" ", request.args.get("q") or "").strip()
     if not query:
         return jsonify({"error": "q is required"}), 400
     try:
@@ -1340,7 +1415,14 @@ def api_burn_subtitle():
         output_path = video_path.with_name(f"{video_path.stem} [subtitled {counter}]{video_path.suffix}")
         counter += 1
 
-    job_id = subtitle_job_manager.start_burn(video_panel, video_path, subtitle_path, output_path)
+    space_error = check_transcode_space(video_path, output_path.parent)
+    if space_error:
+        return jsonify({"error": space_error}), 507
+
+    try:
+        job_id = subtitle_job_manager.start_burn(video_panel, video_path, subtitle_path, output_path)
+    except TranscodeBusy:
+        return jsonify({"error": "Another transcode is already running — try again when it finishes"}), 429
     if job_id is None:
         return jsonify({"error": "A subtitle job is already running for this video"}), 409
     return jsonify({"job_id": job_id})
@@ -1382,7 +1464,14 @@ def api_audio_fix():
         output_path = video_path.with_name(f"{video_path.stem} [AAC audio {counter}]{video_path.suffix}")
         counter += 1
 
-    job_id = audio_fix_job_manager.start(video_panel, video_path, output_path)
+    space_error = check_transcode_space(video_path, output_path.parent)
+    if space_error:
+        return jsonify({"error": space_error}), 507
+
+    try:
+        job_id = audio_fix_job_manager.start(video_panel, video_path, output_path)
+    except TranscodeBusy:
+        return jsonify({"error": "Another transcode is already running — try again when it finishes"}), 429
     if job_id is None:
         return jsonify({"error": "An audio-fix job is already running for this video"}), 409
     return jsonify({"job_id": job_id})
@@ -1402,4 +1491,7 @@ def api_cancel_audio_fix_job(job_id):
 
 if __name__ == "__main__":
     load_config()
-    app.run(host="0.0.0.0", port=5000, threaded=True)
+    # Loopback only — nginx (cinebox.conf) terminates TLS and proxies here.
+    # Binding 0.0.0.0 would put the app one security-group rule away from
+    # being reachable in plaintext on port 5000.
+    app.run(host="127.0.0.1", port=5000, threaded=True)

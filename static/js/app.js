@@ -4,9 +4,10 @@
     videosCache: {},
     searchTerm: {},
     sortOrder: {},
-    animeBrowsePath: "",
-    animeFolders: [],
-    animeVideos: [],
+    browse: {
+      anime: { path: "", folders: [], videos: [] },
+      series: { path: "", folders: [], videos: [] },
+    },
     renameTarget: null,
     confirmResolve: null,
     torrentPollTimer: null,
@@ -17,6 +18,13 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  // Panels with folder browsing (breadcrumbs, subfolder creation).
+  const BROWSE_PANELS = ["anime", "series"];
+  const BROWSE_META = {
+    anime: { icon: "🍥", label: "Anime" },
+    series: { icon: "📺", label: "Series" },
+  };
 
   function escapeHtml(str) {
     return str.replace(/[&<>"']/g, (c) => ({
@@ -195,41 +203,42 @@
     loadFolder(panel);
     if (panel === "torrents") {
       loadTorrents();
-    } else if (panel === "anime") {
-      loadAnimeFolder(state.animeBrowsePath || "");
+    } else if (BROWSE_PANELS.includes(panel)) {
+      loadBrowseFolder(panel, state.browse[panel].path || "");
     } else {
       loadVideos(panel);
     }
   }
 
-  // ---- Anime folder browsing ----
-  async function loadAnimeFolder(path) {
-    const grid = $("#video-grid-anime");
+  // ---- Folder browsing (anime & series panels) ----
+  async function loadBrowseFolder(panel, path) {
+    const grid = $(`#video-grid-${panel}`);
     grid.innerHTML = skeletonCards();
     try {
       const [res] = await Promise.all([
-        fetch(`/api/anime/browse?path=${encodeURIComponent(path)}`),
+        fetch(`/api/${panel}/browse?path=${encodeURIComponent(path)}`),
         refreshProgress(),
       ]);
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not load folder.");
-      state.animeBrowsePath = data.path;
-      state.animeFolders = data.folders;
-      state.animeVideos = data.videos;
-      renderAnimeBreadcrumb(data);
-      renderAnimeGrid();
-      renderContinueRow("anime");
+      state.browse[panel].path = data.path;
+      state.browse[panel].folders = data.folders;
+      state.browse[panel].videos = data.videos;
+      renderBrowseBreadcrumb(panel, data);
+      renderBrowseGrid(panel);
+      renderContinueRow(panel);
     } catch (err) {
       grid.innerHTML = `<p class="empty-state">Could not load library.</p>`;
-      showToast("Could not load the anime library.", "error");
+      showToast(`Could not load the ${BROWSE_META[panel].label.toLowerCase()} library.`, "error");
     }
   }
 
-  function renderAnimeBreadcrumb(data) {
-    const el = $("#anime-breadcrumb");
+  function renderBrowseBreadcrumb(panel, data) {
+    const el = $(`#${panel}-breadcrumb`);
     if (!el) return;
+    const meta = BROWSE_META[panel];
     const parts = data.path ? data.path.split("/") : [];
-    const crumbs = [`<button class="crumb-item" data-path="">🍥 Anime</button>`];
+    const crumbs = [`<button class="crumb-item" data-path="">${meta.icon} ${meta.label}</button>`];
     let acc = "";
     parts.forEach((part) => {
       acc = acc ? `${acc}/${part}` : part;
@@ -237,7 +246,7 @@
     });
     el.innerHTML = crumbs.join("");
     $$(".crumb-item", el).forEach((btn) => {
-      btn.addEventListener("click", () => loadAnimeFolder(btn.dataset.path));
+      btn.addEventListener("click", () => loadBrowseFolder(panel, btn.dataset.path));
     });
   }
 
@@ -258,58 +267,58 @@
     `;
   }
 
-  function renderAnimeGrid() {
-    const grid = $("#video-grid-anime");
-    const term = (state.searchTerm.anime || "").toLowerCase();
-    const order = state.sortOrder.anime || "name-asc";
+  function renderBrowseGrid(panel) {
+    const grid = $(`#video-grid-${panel}`);
+    const term = (state.searchTerm[panel] || "").toLowerCase();
+    const order = state.sortOrder[panel] || "name-asc";
 
-    const folders = [...(state.animeFolders || [])]
+    const folders = [...(state.browse[panel].folders || [])]
       .filter((f) => !term || f.name.toLowerCase().includes(term))
       .sort((a, b) => a.name.localeCompare(b.name));
     const filteredVideos = term
-      ? (state.animeVideos || []).filter((v) => v.name.toLowerCase().includes(term))
-      : (state.animeVideos || []);
+      ? (state.browse[panel].videos || []).filter((v) => v.name.toLowerCase().includes(term))
+      : (state.browse[panel].videos || []);
     const videos = sortVideos(filteredVideos, order);
 
     if (!folders.length && !videos.length) {
       grid.innerHTML = term
-        ? `<p class="empty-state">Nothing matches "${escapeHtml(state.searchTerm.anime || "")}".</p>`
+        ? `<p class="empty-state">Nothing matches "${escapeHtml(state.searchTerm[panel] || "")}".</p>`
         : `<p class="empty-state">Empty folder. Create a subfolder or upload something.</p>`;
       return;
     }
 
     grid.innerHTML =
       folders.map((f, i) => folderCardHtml(f, i)).join("") +
-      videos.map((v, i) => videoCardHtml("anime", v, i)).join("");
+      videos.map((v, i) => videoCardHtml(panel, v, i)).join("");
 
     $$(".folder-card", grid).forEach((card) => {
       const path = card.dataset.path;
       const name = card.querySelector(".video-name").title;
       $$('[data-action="open-folder"]', card).forEach((el) =>
-        el.addEventListener("click", () => loadAnimeFolder(path))
+        el.addEventListener("click", () => loadBrowseFolder(panel, path))
       );
       $('[data-action="delete-folder"]', card).addEventListener("click", async () => {
         const ok = await confirmDialog("Delete folder?", `Delete "${name}" and everything inside it? This cannot be undone.`);
         if (!ok) return;
-        const res = await fetch(`/api/anime/folders/${encodeURIComponent(path)}`, { method: "DELETE" });
+        const res = await fetch(`/api/${panel}/folders/${encodeURIComponent(path)}`, { method: "DELETE" });
         if (res.ok) {
           showToast(`Deleted "${name}"`, "success");
-          loadAnimeFolder(state.animeBrowsePath);
+          loadBrowseFolder(panel, state.browse[panel].path);
         } else {
           showToast("Failed to delete folder.", "error");
         }
       });
     });
 
-    bindVideoCardActions(grid, "anime", () => loadAnimeFolder(state.animeBrowsePath));
+    bindVideoCardActions(grid, panel, () => loadBrowseFolder(panel, state.browse[panel].path));
   }
 
-  function initAnimeFolderCreation() {
-    const addBtn = $("#anime-add-folder-btn");
+  function initFolderCreation(panel) {
+    const addBtn = $(`#${panel}-add-folder-btn`);
     if (!addBtn) return;
-    const form = $("#anime-new-folder-form");
-    const input = $("#anime-new-folder-name");
-    const cancelBtn = $("#anime-new-folder-cancel");
+    const form = $(`#${panel}-new-folder-form`);
+    const input = $(`#${panel}-new-folder-name`);
+    const cancelBtn = $(`#${panel}-new-folder-cancel`);
 
     addBtn.addEventListener("click", () => {
       form.hidden = !form.hidden;
@@ -323,10 +332,10 @@
       e.preventDefault();
       const name = input.value.trim();
       if (!name) return;
-      const res = await fetch("/api/anime/folders", {
+      const res = await fetch(`/api/${panel}/folders`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ parent: state.animeBrowsePath, name }),
+        body: JSON.stringify({ parent: state.browse[panel].path, name }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -336,7 +345,7 @@
       input.value = "";
       form.hidden = true;
       showToast(`Folder "${name}" created`, "success");
-      loadAnimeFolder(state.animeBrowsePath);
+      loadBrowseFolder(panel, state.browse[panel].path);
     });
   }
 
@@ -346,7 +355,7 @@
       const panel = input.dataset.panel;
       input.addEventListener("input", () => {
         state.searchTerm[panel] = input.value;
-        if (panel === "anime") renderAnimeGrid(); else renderVideos(panel);
+        if (BROWSE_PANELS.includes(panel)) renderBrowseGrid(panel); else renderVideos(panel);
       });
     });
     $$(".sort-select").forEach((select) => {
@@ -354,7 +363,7 @@
       state.sortOrder[panel] = select.value;
       select.addEventListener("change", () => {
         state.sortOrder[panel] = select.value;
-        if (panel === "anime") renderAnimeGrid(); else renderVideos(panel);
+        if (BROWSE_PANELS.includes(panel)) renderBrowseGrid(panel); else renderVideos(panel);
       });
     });
   }
@@ -434,8 +443,8 @@
   }
 
   function rerenderActiveGrid() {
-    if (state.activePanel === "anime") {
-      renderAnimeGrid();
+    if (BROWSE_PANELS.includes(state.activePanel)) {
+      renderBrowseGrid(state.activePanel);
     } else if (state.videosCache[state.activePanel]) {
       renderVideos(state.activePanel);
     }
@@ -554,8 +563,7 @@
     modal.classList.remove("active");
 
     await refreshProgress();
-    renderContinueRow("movies");
-    renderContinueRow("anime");
+    ["movies", ...BROWSE_PANELS].forEach((p) => renderContinueRow(p));
     rerenderActiveGrid();
   }
 
@@ -625,13 +633,13 @@
     return res.ok;
   }
 
-  async function populateTorrentDestSubfolder() {
+  async function populateTorrentDestSubfolder(panel) {
     const select = $("#torrent-dest-subfolder");
     if (!select) return;
     const current = select.value;
-    select.innerHTML = `<option value="">Anime (root folder)</option>`;
+    select.innerHTML = `<option value="">${BROWSE_META[panel].label} (root folder)</option>`;
     try {
-      const res = await fetch("/api/anime/folders");
+      const res = await fetch(`/api/${panel}/folders`);
       const data = await res.json();
       const folders = data.folders || [];
       select.innerHTML += folders.map((f) =>
@@ -657,9 +665,9 @@
     const destPanel = $("#torrent-dest-panel");
     const destSubfolder = $("#torrent-dest-subfolder");
     destPanel.addEventListener("change", () => {
-      const isAnime = destPanel.value === "anime";
-      destSubfolder.hidden = !isAnime;
-      if (isAnime) populateTorrentDestSubfolder();
+      const isBrowse = BROWSE_PANELS.includes(destPanel.value);
+      destSubfolder.hidden = !isBrowse;
+      if (isBrowse) populateTorrentDestSubfolder(destPanel.value);
     });
 
     form.addEventListener("submit", async (e) => {
@@ -678,7 +686,7 @@
       }
 
       const dest = { dest_panel: destPanel.value };
-      if (destPanel.value === "anime") dest.dest_subfolder = destSubfolder.value;
+      if (BROWSE_PANELS.includes(destPanel.value)) dest.dest_subfolder = destSubfolder.value;
 
       let added = 0;
       for (const magnet of magnets) {
@@ -945,8 +953,8 @@
 
     const formData = new FormData();
     formData.append("file", file);
-    if (panel === "anime" && state.animeBrowsePath) {
-      formData.append("subfolder", state.animeBrowsePath);
+    if (BROWSE_PANELS.includes(panel) && state.browse[panel].path) {
+      formData.append("subfolder", state.browse[panel].path);
     }
 
     const xhr = new XMLHttpRequest();
@@ -964,8 +972,8 @@
       if (xhr.status >= 200 && xhr.status < 300) {
         item.classList.add("done");
         pct.textContent = "Done";
-        if (state.activePanel === panel && panel === "anime") {
-          loadAnimeFolder(state.animeBrowsePath);
+        if (state.activePanel === panel && BROWSE_PANELS.includes(panel)) {
+          loadBrowseFolder(panel, state.browse[panel].path);
         } else if (state.activePanel === panel) {
           loadVideos(panel);
         }
@@ -1220,6 +1228,30 @@
     }
   }
 
+  // ---- Theme toggle (dark by default; choice persists in localStorage) ----
+  function initThemeToggle() {
+    const btn = $("#theme-toggle");
+    if (!btn) return;
+    const icon = $("#theme-toggle-icon");
+    const label = $("#theme-toggle-label");
+
+    // The button shows what you'd switch TO.
+    const apply = (theme) => {
+      document.documentElement.dataset.theme = theme;
+      const light = theme === "light";
+      icon.textContent = light ? "🌙" : "☀️";
+      label.textContent = light ? "Dark mode" : "Light mode";
+    };
+
+    apply(localStorage.getItem("cinebox-theme") === "light" ? "light" : "dark");
+
+    btn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      localStorage.setItem("cinebox-theme", next);
+      apply(next);
+    });
+  }
+
   // ---- Disk space ----
   async function loadDiskSpace() {
     try {
@@ -1245,13 +1277,14 @@
   // ---- Init ----
   document.addEventListener("DOMContentLoaded", () => {
     initSplash();
+    initThemeToggle();
     initFX();
     initTabs();
     initUploads();
     initDragDrop();
     initRenameModal();
     initConfirmModal();
-    initAnimeFolderCreation();
+    BROWSE_PANELS.forEach((p) => initFolderCreation(p));
     initSearchSort();
     initTorrents();
     initArchiveSearch();

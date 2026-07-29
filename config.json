@@ -10,5 +10,8 @@
   },
   "subtitles": {
     "folder": "/var/www/cinebox/library/subtitles"
+  },
+  "series": {
+    "folder": "/var/www/cinebox/library/series"
   }
 }

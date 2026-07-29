@@ -1,13 +1,14 @@
 :root {
-  /* Dark editorial theme, shared with the welcome overlay */
+  /* Dark editorial theme (default), shared with the welcome overlay */
   --bg: #0C0C12;
   --panel-bg: rgba(20, 20, 32, 0.9);
   --card-bg: #141420;
   --glass-bg: rgba(20, 20, 32, 0.82);
-  --border: rgba(237, 232, 224, 0.08);
+  --text-rgb: 237, 232, 224;
+  --border: rgba(var(--text-rgb), 0.08);
   --border-glow: rgba(234, 147, 116, 0.45);
   --text: #EDE8E0;
-  --text-dim: rgba(237, 232, 224, 0.45);
+  --text-dim: rgba(var(--text-rgb), 0.45);
   --accent: #EA9374;
   --accent-hover: #D07A5C;
   --accent2: #5A7ED6;
@@ -15,12 +16,50 @@
   --blue-deep: #3A62C4;
   --coral: #FF6B6B;
   --sage: #00D4A0;
+  --scrollbar: #2a2a3c;
   --radius: 18px;
   --font-display: "Bebas Neue", "Impact", sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
   --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Light theme — toggled from the sidebar; the splash keeps its own dark
+   tokens (scoped to .splash) either way. */
+:root[data-theme="light"] {
+  --bg: #F3EFE7;
+  --panel-bg: rgba(255, 253, 249, 0.9);
+  --card-bg: #FFFDF9;
+  --glass-bg: rgba(252, 249, 243, 0.85);
+  --text-rgb: 35, 34, 46;
+  --border: rgba(var(--text-rgb), 0.12);
+  --border-glow: rgba(208, 122, 92, 0.55);
+  --text: #23222E;
+  --text-dim: rgba(var(--text-rgb), 0.55);
+  --accent-hover: #C56B4E;
+  --scrollbar: #CCC5B8;
+}
+
+:root[data-theme="light"] .video-thumb {
+  background: linear-gradient(135deg, #E6E1D6, #D8D2C5);
+}
+
+:root[data-theme="light"] .drop-hint {
+  background: rgba(243, 239, 231, 0.92);
+}
+
+:root[data-theme="light"] .app-orb { opacity: 0.12; }
+
+:root[data-theme="light"] .sidebar { box-shadow: 6px 0 30px rgba(35, 34, 46, 0.08); }
+
+:root[data-theme="light"] .video-card,
+:root[data-theme="light"] .torrent-card {
+  box-shadow: 0 2px 10px rgba(35, 34, 46, 0.08);
+}
+
+:root[data-theme="light"] .video-card:hover {
+  box-shadow: 0 20px 34px rgba(35, 34, 46, 0.16);
 }
 
 * { box-sizing: border-box; }
@@ -42,10 +81,10 @@ body {
 }
 
 /* thin soft scrollbar */
-* { scrollbar-width: thin; scrollbar-color: #2a2a3c transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
 ::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #2a2a3c; border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: var(--scrollbar); border-radius: 999px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
 /* Film grain over the whole app (matches the welcome overlay) */
@@ -184,7 +223,7 @@ body {
   overflow: hidden;
 }
 
-.tab-btn:hover { color: var(--text); background: rgba(237, 232, 224, 0.05); transform: translateX(2px); }
+.tab-btn:hover { color: var(--text); background: rgba(var(--text-rgb), 0.05); transform: translateX(2px); }
 
 .tab-btn.active {
   background: var(--accent);
@@ -281,7 +320,7 @@ body {
   transition: color 0.15s, background 0.15s;
 }
 
-.crumb-item:hover { color: var(--accent); background: rgba(237, 232, 224, 0.05); }
+.crumb-item:hover { color: var(--accent); background: rgba(var(--text-rgb), 0.05); }
 .crumb-item:last-child { color: var(--text); font-weight: 600; }
 
 .crumb-sep { color: var(--text-dim); font-size: 13px; }
@@ -301,15 +340,15 @@ body {
   background: var(--card-bg);
   border: 1px solid var(--border);
   color: var(--text);
-  padding: 8px 12px;
+  padding: 7px 11px;
   border-radius: 10px;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: 13px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .new-folder-inline input:focus { outline: none; border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(90, 126, 214, 0.3); }
-.new-folder-inline .btn { padding: 8px 14px; font-size: 14px; }
+.new-folder-inline .btn { padding: 6px 11px; font-size: 10px; }
 
 .folder-card .video-thumb { cursor: pointer; }
 .folder-card .video-name { cursor: pointer; }
@@ -387,10 +426,23 @@ body {
 .btn-primary { background: var(--blue-deep); color: #fff; }
 .btn-primary:hover { background: var(--accent); color: #0C0C12; box-shadow: 0 8px 20px rgba(234, 147, 116, 0.3); }
 
-.btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(237, 232, 224, 0.25); }
-.btn-secondary:hover { border-color: rgba(237, 232, 224, 0.6); background: rgba(237, 232, 224, 0.06); }
+.btn-secondary { background: transparent; color: var(--text); border: 1px solid rgba(var(--text-rgb), 0.25); }
+.btn-secondary:hover { border-color: rgba(var(--text-rgb), 0.6); background: rgba(var(--text-rgb), 0.06); }
 
-.upload-label { display: inline-block; }
+.toolbar-actions .btn { padding: 7px 12px; font-size: 10px; }
+
+.upload-label { display: inline-block; position: relative; }
+/* Keep the file input in the layout (not display:none) so mobile Safari /
+   Android WebView reliably opens the picker when the label is tapped. */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 .upload-progress-list { margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; }
 
@@ -405,7 +457,7 @@ body {
 .upload-progress-item .filename { display: flex; justify-content: space-between; margin-bottom: 6px; color: var(--text-dim); }
 
 .progress-bar-track {
-  background: rgba(237, 232, 224, 0.1);
+  background: rgba(var(--text-rgb), 0.1);
   border-radius: 999px;
   height: 6px;
   overflow: hidden;
@@ -604,7 +656,7 @@ body {
   border: none;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.6);
-  color: var(--text-dim);
+  color: rgba(237, 232, 224, 0.85);
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
@@ -791,8 +843,34 @@ body {
 
 /* ---------- Disk space widget (sidebar) ---------- */
 
-.disk-widget {
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-top: auto;
+  padding: 11px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--text);
+  border-color: rgba(var(--text-rgb), 0.3);
+  background: rgba(var(--text-rgb), 0.05);
+}
+
+.disk-widget {
+  margin-top: 14px;
   padding: 14px 8px 2px;
   border-top: 1px solid var(--border);
   font-family: var(--font-mono);
@@ -821,7 +899,7 @@ body {
 .disk-bar {
   height: 4px;
   border-radius: 2px;
-  background: rgba(237, 232, 224, 0.1);
+  background: rgba(var(--text-rgb), 0.1);
   overflow: hidden;
   margin: 9px 0 7px;
 }
@@ -875,6 +953,16 @@ body {
   .side-tabs::-webkit-scrollbar { display: none; }
 
   .tab-btn { width: auto; flex-shrink: 0; white-space: nowrap; }
+
+  /* Pin the toggle to the top-right of the top bar, beside the brand */
+  .theme-toggle {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    margin-top: 0;
+    padding: 8px 12px;
+    width: auto;
+  }
 
   .disk-widget { margin-top: 10px; padding: 10px 0 0; }
   .disk-widget-detail { display: inline; }
@@ -1590,6 +1678,8 @@ body {
   .splash button { cursor: pointer; }
   .w-cursor-ring, .w-cursor-dot { display: none !important; }
   .w-nav-link::after { display: none; }
+  /* No hover on touch screens — keep the Continue Watching remove button visible */
+  .continue-remove { opacity: 1; }
 }
 
 /* Keyframes shared with the app shell (bg orbs, empty states) */
@@ -1782,6 +1872,12 @@ body {
 @media (max-width: 600px) {
   .torrent-card { flex-direction: column; align-items: stretch; }
   .torrent-actions { justify-content: flex-end; }
+}
+
+/* Icon-only toggle on narrow phones so it doesn't crowd the brand */
+@media (max-width: 420px) {
+  #theme-toggle-label { display: none; }
+  .theme-toggle { gap: 0; }
 }
 
 /* ---- Archive movie search ---- */
