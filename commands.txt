@@ -1,0 +1,111 @@
+==========================================================================
+Cinebox — command reference
+==========================================================================
+Path      : /var/www/cinebox
+Domain    : https://13-61-25-153.sslip.io      (the root domain of this box)
+Port      : 5000 (Flask, app.py — listens on 0.0.0.0)
+pm2 name  : cinebox
+nginx     : /etc/nginx/sites-available/cinebox.conf  (see conf.txt)
+            also the default_server for :80 on this host
+Repo      : git@github.com:Rudramj03/Cinebox.git
+Stack     : Python 3 + Flask · libtorrent · no database (config.json + JSON state)
+
+
+--------------------------------------------------------------------------
+FIRST-TIME SETUP
+--------------------------------------------------------------------------
+cd /var/www/cinebox
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+
+# libtorrent is a SYSTEM package, not pip — no reliable prebuilt wheels
+sudo apt install python3-libtorrent
+
+# the venv must be able to see it:
+grep include-system-site-packages venv/pyvenv.cfg     # must say = true
+Do not recreate the venv without preserving that setting.
+
+
+--------------------------------------------------------------------------
+RUN
+--------------------------------------------------------------------------
+source venv/bin/activate
+python app.py                  # http://0.0.0.0:5000 — do not use in production
+
+Never expose :5000 directly. There is NO login on this app: anyone who can
+reach the port can upload, watch, download and delete files.
+
+
+--------------------------------------------------------------------------
+PM2
+--------------------------------------------------------------------------
+pm2 start ecosystem.config.js   # first time
+pm2 restart cinebox             # after editing app.py
+pm2 stop cinebox
+pm2 logs cinebox
+pm2 logs cinebox --lines 200
+pm2 describe cinebox
+pm2 save                        # re-run whenever you add/remove a pm2 process
+
+pm2 survives reboot via the systemd unit pm2-ubuntu.service, installed with:
+pm2 startup systemd             # (already done)
+pm2 resurrect                   # restore the saved list by hand
+
+
+--------------------------------------------------------------------------
+LOGS
+--------------------------------------------------------------------------
+tail -f logs/out.log
+tail -f logs/error.log
+pm2 flush cinebox               # truncate pm2's own logs
+
+
+--------------------------------------------------------------------------
+LIBRARY / STORAGE
+--------------------------------------------------------------------------
+ls library/movies/  library/anime/  library/torrents/
+du -sh library/*
+df -h /                         # videos are big — watch the root volume
+
+Folders are configurable from the UI ("Add / Change Folder"); the choice is
+stored in config.json. The app needs write access to whatever you point it at.
+
+State files (no database):
+    config.json           per-panel folder config
+    torrents_state.json   in-progress/seeding torrents, re-added on restart
+    watch_progress.json   per-video playback position
+
+
+--------------------------------------------------------------------------
+NGINX / TLS
+--------------------------------------------------------------------------
+sudo nano /etc/nginx/sites-available/cinebox.conf
+sudo nginx -t && sudo systemctl reload nginx
+sudo tail -f /var/log/nginx/error.log
+
+sudo certbot certificates
+sudo certbot renew --dry-run
+
+client_max_body_size 0 and the 3600s timeouts in the vhost are load-bearing:
+videos are several GB and streaming connections are long-lived.
+
+AWS security group launch-wizard-1 must allow inbound TCP 80 and 443.
+BitTorrent port 6881 is NOT open — outbound peer connections only.
+
+
+--------------------------------------------------------------------------
+CHECKS
+--------------------------------------------------------------------------
+curl -I localhost:5000
+curl -I https://13-61-25-153.sslip.io
+ss -tlnp | grep 5000
+source venv/bin/activate && python -c "import libtorrent; print(libtorrent.version)"
+
+
+--------------------------------------------------------------------------
+GIT
+--------------------------------------------------------------------------
+git status
+git add -A && git commit -m "message"
+git push origin main
